@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Waiter Panel — Spice Route</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e14;--sur:#12161f;--sur2:#181d29;--sur3:#1e2333;
+  --bdr:#252b3b;--bdr2:#2e3650;
+  --gold:#e8a840;--gdim:rgba(232,168,64,.12);
+  --red:#e05050;--green:#22d07a;--blue:#4a8fff;--purple:#b06cff;
+  --text:#dde3ef;--mut:#5d6880;--mut2:#8a94aa;
+  --pb:rgba(232,168,64,.12);--pc:#e8a840;
+  --ab:rgba(34,208,122,.1);--ac:#22d07a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);font-family:'Outfit',sans-serif;color:var(--text);min-height:100vh}
+.wrap{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sb{width:225px;min-width:225px;background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:100;overflow-y:auto;transition:transform .3s}
+.sb::-webkit-scrollbar{display:none}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--bdr)}
+.sb-name{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--gold)}
+.sb-sub{font-size:.66rem;color:var(--mut);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.sb-sec{padding:14px 20px 4px;font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);font-weight:600}
+.nav-it{display:flex;align-items:center;gap:9px;padding:10px 20px;font-size:.86rem;font-weight:500;color:var(--mut2);cursor:pointer;transition:all .15s;border-left:3px solid transparent;border-radius:0 8px 8px 0;margin-right:8px}
+.nav-it:hover{color:var(--text);background:var(--sur2)}
+.nav-it.active{color:var(--gold);border-left-color:var(--gold);background:var(--gdim)}
+.nbadge{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:2px 7px;font-size:.66rem;font-weight:700;min-width:20px;text-align:center}
+.nbadge.gold{background:var(--gold);color:var(--bg)}
+.sb-foot{margin-top:auto;padding:16px 20px;border-top:1px solid var(--bdr);font-size:.72rem;color:var(--mut)}
+.ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;animation:lp 2s infinite}
+@keyframes lp{0%,100%{box-shadow:0 0 0 0 rgba(34,208,122,.4)}50%{box-shadow:0 0 0 5px rgba(34,208,122,0)}}
+
+/* ── MAIN ── */
+.main{margin-left:225px;flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--sur);border-bottom:1px solid var(--bdr);padding:13px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-left{display:flex;align-items:center;gap:10px}
+.hburg{display:none;background:none;border:none;color:var(--text);font-size:1.25rem;cursor:pointer;padding:3px}
+.tb-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700}
+.tb-right{display:flex;align-items:center;gap:12px;font-size:.8rem;color:var(--mut2)}
+.waiter-tag{background:var(--sur2);border:1px solid var(--bdr2);border-radius:20px;padding:4px 14px;font-size:.78rem;color:var(--text);font-weight:500}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text);font-size:.85rem}
+.snd-btn{background:none;border:1px solid var(--bdr);color:var(--mut2);border-radius:7px;padding:4px 10px;font-size:.73rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s}
+.snd-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 22px 0}
+.stat{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:14px 18px}
+.st-lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin-bottom:5px}
+.st-val{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;line-height:1}
+.cg{color:var(--gold)}.cgr{color:var(--green)}.cb{color:var(--blue)}.cr{color:var(--red)}.cp{color:var(--purple)}
+
+/* ── CONTENT ── */
+.content{padding:18px 22px 32px;flex:1}
+.view{display:none}.view.active{display:block}
+
+/* filter strip */
+.fstrip{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.ftab{padding:7px 16px;border-radius:20px;font-size:.77rem;font-weight:600;cursor:pointer;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-family:'Outfit',sans-serif;transition:all .15s}
+.ftab.active{background:var(--gdim);color:var(--gold);border-color:rgba(232,168,64,.35)}
+
+/* request cards */
+.rcard{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:13px 16px;margin-bottom:9px;display:flex;align-items:center;gap:12px;transition:all .18s;animation:rIn .28s ease}
+@keyframes rIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.rcard.sp{border-left:3px solid var(--gold)}
+.rcard.sa{border-left:3px solid var(--green);opacity:.7}
+.rcard.sd{opacity:.45}
+.rico{width:42px;height:42px;border-radius:10px;background:var(--sur2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.rinfo{flex:1;min-width:0}
+.rtitle{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.73rem;color:var(--mut2)}
+.tbl-tag{background:rgba(74,143,255,.12);color:var(--blue);padding:2px 10px;border-radius:20px;font-weight:700;font-size:.7rem;flex-shrink:0}
+.sbadge{padding:2px 10px;border-radius:20px;font-size:.7rem;font-weight:700;flex-shrink:0}
+.sb-p{background:var(--pb);color:var(--pc)}.sb-a{background:var(--ab);color:var(--ac)}.sb-d{background:var(--sur3);color:var(--mut2)}
+.rbtns{display:flex;gap:6px;flex-shrink:0}
+.abtn{border:none;border-radius:8px;padding:7px 14px;font-family:'Outfit',sans-serif;font-size:.76rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.abtn:hover{transform:scale(1.04)}
+.ab-ok{background:var(--green);color:#071a0e}
+.ab-dm{background:var(--sur2);color:var(--mut2);border:1px solid var(--bdr2)}
+.ab-dn{background:var(--blue);color:#fff}
+
+/* alert */
+.new-alert{background:var(--gdim);border:1px solid rgba(232,168,64,.25);border-radius:10px;padding:11px 15px;display:flex;align-items:center;gap:9px;margin-bottom:13px;font-size:.82rem;color:var(--gold);font-weight:500;animation:rIn .28s ease}
+
+/* empty */
+.empty{text-align:center;padding:48px 20px;color:var(--mut)}
+.empty-ico{font-size:2.6rem;margin-bottom:10px}
+.empty-txt{font-size:.88rem}
+
+/* likes grid */
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:9px}
+.lk-card{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:12px 14px;display:flex;align-items:center;gap:10px;transition:border-color .15s;animation:rIn .25s ease}
+.lk-card:hover{border-color:rgba(224,80,80,.4)}
+.lk-e{font-size:1.7rem;flex-shrink:0}
+.lk-n{font-size:.83rem;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-t{font-size:.68rem;margin-top:2px;background:rgba(74,143,255,.1);color:var(--blue);padding:1px 8px;border-radius:10px;display:inline-block}
+.lk-h{color:var(--red);font-size:.9rem;flex-shrink:0}
+
+/* section header */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.sec-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;color:var(--text)}
+.clr-btn{background:none;border:1px solid var(--bdr2);color:var(--mut2);border-radius:8px;padding:4px 13px;font-size:.74rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s}
+.clr-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* history */
+.hist-it{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:11px 14px;margin-bottom:7px;display:flex;align-items:center;gap:10px;opacity:.65;font-size:.81rem;color:var(--mut2)}
+.hist-ico{font-size:1.1rem;flex-shrink:0}
+
+/* tables overview */
+.tbl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tbl-card{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:14px 16px}
+.tbl-card-name{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.tbl-stat{font-size:.73rem;color:var(--mut2);display:flex;gap:10px;flex-wrap:wrap}
+
+/* feedback */
+.fb-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.fb-sum-card{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:14px 16px}
+.fb-sum-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:6px}
+.fb-sum-val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800}
+.fb-sum-sub{font-size:.68rem;color:var(--mut);margin-top:3px}
+.fb-entry{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:14px 16px;margin-bottom:9px;animation:rIn .28s ease;border-left:3px solid var(--gold)}
+.fb-entry-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.fb-stars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.fb-star-item{font-size:.62rem}
+.fb-star-lbl{text-transform:uppercase;letter-spacing:.4px;color:var(--mut);margin-bottom:2px}
+.fb-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.fb-tag{background:var(--sur2);border:1px solid var(--bdr);padding:2px 9px;border-radius:20px;font-size:.66rem;color:var(--mut2)}
+.fb-dishes{font-size:.72rem;color:var(--mut2);margin-top:7px}
+.fb-cmt{font-size:.79rem;color:var(--text);background:var(--sur2);border-radius:8px;padding:8px 12px;margin-top:8px;border-left:2px solid var(--gold);font-style:italic}
+
+/* overlay + responsive */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90}
+.sb-overlay.open{display:block}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+
+@media(max-width:860px){
+  .sb{position:fixed;transform:translateX(-100%)}
+  .sb.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hburg{display:block}
+  .stats{grid-template-columns:repeat(2,1fr);gap:9px;padding:14px 14px 0}
+  .content{padding:14px 14px 28px}
+  .topbar{padding:11px 14px}
+  .lk-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+  .fb-sum{grid-template-columns:repeat(3,1fr)}
+  .rbtns{flex-direction:column}
+  .abtn{padding:6px 10px;font-size:.72rem}
+  .waiter-tag{display:none}
+}
+@media(max-width:500px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .fb-sum{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="sb-overlay" id="sbOv" onclick="closeSb()"></div>
+
+<div class="wrap">
+  <!-- SIDEBAR -->
+  <div class="sb" id="sb">
+    <div class="sb-logo">
+      <div class="sb-name">✦ Spice Route</div>
+      <div class="sb-sub">Waiter Dashboard</div>
+    </div>
+    <div class="sb-sec">Navigation</div>
+    <div class="nav-it active" onclick="switchView('requests',this)"><span>📋</span>Requests<span class="nbadge" id="pendBadge" style="display:none">0</span></div>
+    <div class="nav-it" onclick="switchView('likes',this)"><span>❤️</span>Guest Likes</div>
+    <div class="nav-it" onclick="switchView('history',this)"><span>🕐</span>History</div>
+    <div class="nav-it" onclick="switchView('tables',this)"><span>🪑</span>Tables</div>
+    <div class="nav-it" onclick="switchView('feedback',this)"><span>⭐</span>Feedback<span class="nbadge gold" id="fbBadge" style="display:none">0</span></div>
+    <div class="sb-foot"><span class="ldot"></span>Live · 1.8 s polling</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-left">
+        <button class="hburg" onclick="toggleSb()">☰</button>
+        <span class="tb-title" id="pageTitle">Service Requests</span>
+      </div>
+      <div class="tb-right">
+        <div class="waiter-tag">👨‍🍳 Arjun Singh</div>
+        <button class="snd-btn" id="sndBtn" onclick="toggleSound()">🔔 Sound On</button>
+        <span class="clock" id="clk"></span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="st-lbl">Pending</div><div class="st-val cg" id="stP">0</div></div>
+      <div class="stat"><div class="st-lbl">Approved</div><div class="st-val cgr" id="stA">0</div></div>
+      <div class="stat"><div class="st-lbl">Active Tables</div><div class="st-val cb" id="stT">0</div></div>
+      <div class="stat"><div class="st-lbl">Dish Likes</div><div class="st-val cr" id="stL">0</div></div>
+    </div>
+
+    <div class="content">
+
+      <!-- REQUESTS -->
+      <div class="view active" id="view-requests">
+        <div id="alertBox"></div>
+        <div class="fstrip">
+          <button class="ftab active" onclick="setFlt('pending',this)">⏳ Pending</button>
+          <button class="ftab"        onclick="setFlt('all',this)">📋 All</button>
+          <button class="ftab"        onclick="setFlt('approved',this)">✅ Approved</button>
+        </div>
+        <div id="reqList"></div>
+      </div>
+
+      <!-- LIKES -->
+      <div class="view" id="view-likes">
+        <div class="sec-hdr">
+          <span class="sec-title">❤️ Guest Dish Preferences</span>
+          <span style="font-size:.73rem;color:var(--mut)">Auto-refreshes</span>
+        </div>
+        <div id="likesList"></div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="view" id="view-history">
+        <div class="sec-hdr">
+          <span class="sec-title">🕐 Completed Requests</span>
+          <button class="clr-btn" onclick="clearHist()">Clear All</button>
+        </div>
+        <div id="histList"></div>
+      </div>
+
+      <!-- TABLES -->
+      <div class="view" id="view-tables">
+        <div class="sec-hdr"><span class="sec-title">🪑 Tables Overview</span></div>
+        <div id="tablesList"></div>
+      </div>
+
+      <!-- FEEDBACK -->
+      <div class="view" id="view-feedback">
+        <div class="sec-hdr">
+          <span class="sec-title">⭐ Guest Feedback</span>
+          <button class="clr-btn" onclick="clearFb()">Clear All</button>
+        </div>
+        <div class="fb-sum" id="fbSum"></div>
+        <div id="fbList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═════════════════════════════════════════
+   SHARED STORAGE KEYS — must match guest-panel.html exactly
+═════════════════════════════════════════ */
+const KEY_REQ  = 'SR_REQUESTS';   // array of request objects
+const KEY_LIKE = 'SR_LIKES';      // { "T4": [1,3,7], "T2": [2] }
+const KEY_FB   = 'SR_FEEDBACK';   // array of feedback objects
+
+/* ── MENU REFERENCE ── */
+const MENU_REF={
+  1:{e:'🥗',n:'Garden Salad'},2:{e:'🍢',n:'Paneer Tikka'},3:{e:'🍗',n:'Malai Kebab'},
+  4:{e:'🦐',n:'Prawn Tempura'},5:{e:'🫕',n:'Soup of the Day'},6:{e:'🍛',n:'Dal Makhani'},
+  7:{e:'🫙',n:'Paneer Butter Masala'},8:{e:'🍖',n:'Rogan Josh'},9:{e:'🍗',n:'Butter Chicken'},
+  10:{e:'🐟',n:'Grilled Sea Bass'},11:{e:'🥘',n:'Veg Biryani'},12:{e:'🍚',n:'Chicken Biryani'},
+  13:{e:'🫓',n:'Butter Naan'},14:{e:'🫓',n:'Garlic Naan'},15:{e:'🫓',n:'Lachha Paratha'},
+  16:{e:'🍞',n:'Missi Roti'},17:{e:'🍮',n:'Gulab Jamun'},18:{e:'🍨',n:'Mango Kulfi'},
+  19:{e:'🎂',n:'Chocolate Lava Cake'},20:{e:'🍮',n:'Phirni'},21:{e:'🥭',n:'Mango Lassi'},
+  22:{e:'🍋',n:'Nimbu Pani'},23:{e:'🫖',n:'Masala Chai'},24:{e:'🥤',n:'Virgin Mojito'},
+  25:{e:'☕',n:'Artisan Coffee'}
+};
+const VIEW_TITLES={requests:'Service Requests',likes:'Guest Preferences',history:'Request History',tables:'Tables Overview',feedback:'Guest Feedback'};
+
+/* ── STATE ── */
+let allReqs=[], localHist=JSON.parse(localStorage.getItem('SR_HIST')||'[]');
+let flt='pending', curView='requests', soundOn=true;
+let knownIds=new Set(), lastTs=0;
+
+/* ── CLOCK ── */
+setInterval(()=>{ document.getElementById('clk').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}); },1000);
+
+/* ── SIDEBAR ── */
+function toggleSb(){ document.getElementById('sb').classList.toggle('open'); document.getElementById('sbOv').classList.toggle('open'); }
+function closeSb(){ document.getElementById('sb').classList.remove('open'); document.getElementById('sbOv').classList.remove('open'); }
+
+/* ── VIEWS ── */
+function switchView(v, el){
+  curView=v;
+  document.querySelectorAll('.nav-it').forEach(n=>n.classList.remove('active')); el.classList.add('active');
+  document.querySelectorAll('.view').forEach(p=>p.classList.remove('active')); document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('pageTitle').textContent=VIEW_TITLES[v];
+  closeSb();
+  if(v==='likes')    renderLikes();
+  if(v==='history')  renderHist();
+  if(v==='tables')   renderTables();
+  if(v==='feedback') renderFb();
+}
+function setFlt(f,btn){
+  flt=f;
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReqs();
+}
+
+/* ── LOAD ── */
+function load(){
+  allReqs = JSON.parse(localStorage.getItem(KEY_REQ)||'[]');
+  // Sort: pending first, then by timestamp desc
+  allReqs.sort((a,b)=>{
+    if(a.status==='pending' && b.status!=='pending') return -1;
+    if(a.status!=='pending' && b.status==='pending') return 1;
+    return (b.ts||0)-(a.ts||0);
+  });
+  // Detect new pending
+  const newOnes=[];
+  allReqs.forEach(r=>{
+    if(r.status==='pending' && !knownIds.has(r.id)){ knownIds.add(r.id); newOnes.push(r); }
+    knownIds.add(r.id);
+  });
+  if(newOnes.length){ showAlert(newOnes); if(soundOn) beep(); }
+  updateStats();
+  renderReqs();
+  updateBadge();
+}
+
+/* ── STATS ── */
+function updateStats(){
+  const pend = allReqs.filter(r=>r.status==='pending').length;
+  const appr = allReqs.filter(r=>r.status==='approved').length;
+  const tables = new Set(allReqs.filter(r=>r.status!=='done').map(r=>r.table)).size;
+  // Count total likes from SR_LIKES
+  const allLikes = JSON.parse(localStorage.getItem(KEY_LIKE)||'{}');
+  const totalLikes = Object.values(allLikes).reduce((s,arr)=>s+arr.length, 0);
+  // Feedback count
+  const fbCount = JSON.parse(localStorage.getItem(KEY_FB)||'[]').length;
+
+  document.getElementById('stP').textContent = pend;
+  document.getElementById('stA').textContent = appr;
+  document.getElementById('stT').textContent = tables;
+  document.getElementById('stL').textContent = totalLikes;
+
+  // Badges
+  const pb = document.getElementById('pendBadge');
+  pb.textContent=pend; pb.style.display=pend?'':'none';
+  const fb = document.getElementById('fbBadge');
+  fb.textContent=fbCount; fb.style.display=fbCount?'':'none';
+}
+function updateBadge(){ /* included in updateStats */ }
+
+/* ── RENDER REQUESTS ── */
+function renderReqs(){
+  const c = document.getElementById('reqList');
+  let items = allReqs;
+  if(flt==='pending')  items = allReqs.filter(r=>r.status==='pending');
+  if(flt==='approved') items = allReqs.filter(r=>r.status==='approved');
+  if(!items.length){
+    c.innerHTML=`<div class="empty"><div class="empty-ico">${flt==='pending'?'✅':'📭'}</div><div class="empty-txt">${flt==='pending'?'All clear — no pending requests!':'No requests here.'}</div></div>`;
+    return;
+  }
+  c.innerHTML = items.map(r=>{
+    const isPend = r.status==='pending';
+    const isAppr = r.status==='approved';
+    const statusHtml = isPend
+      ? '<span class="sbadge sb-p">⏳ Pending</span>'
+      : isAppr
+        ? '<span class="sbadge sb-a">✓ Approved</span>'
+        : '<span class="sbadge sb-d">✔ Done</span>';
+    const acts = isPend
+      ? `<button class="abtn ab-ok" onclick="approveReq('${r.id}')">✓ Approve</button><button class="abtn ab-dm" onclick="dismissReq('${r.id}')">✕</button>`
+      : isAppr
+        ? `<button class="abtn ab-dn" onclick="doneReq('${r.id}')">✔ Done</button>`
+        : '';
+    return `<div class="rcard ${isPend?'sp':isAppr?'sa':'sd'}" id="rc-${r.id}">
+      <div class="rico">${r.icon}</div>
+      <div class="rinfo">
+        <div class="rtitle">${r.label}</div>
+        <div class="rmeta">
+          <span class="tbl-tag">${r.table}</span>
+          ${statusHtml}
+          <span style="color:var(--mut)">⏰ ${r.time||'—'}</span>
+        </div>
+      </div>
+      <div class="rbtns">${acts}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── ACTIONS ── */
+function saveReqs(){
+  localStorage.setItem(KEY_REQ, JSON.stringify(allReqs));
+}
+function approveReq(id){
+  const r=allReqs.find(x=>x.id===id); if(!r) return;
+  r.status='approved'; saveReqs(); updateStats(); renderReqs();
+}
+function dismissReq(id){
+  const r=allReqs.find(x=>x.id===id); if(!r) return;
+  localHist.unshift({...r, resolvedAt: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  allReqs = allReqs.filter(x=>x.id!==id);
+  localStorage.setItem('SR_HIST', JSON.stringify(localHist.slice(0,100)));
+  saveReqs(); updateStats(); renderReqs();
+}
+function doneReq(id){
+  const r=allReqs.find(x=>x.id===id); if(!r) return;
+  r.status='done';
+  localHist.unshift({...r, resolvedAt: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  allReqs = allReqs.filter(x=>x.id!==id);
+  localStorage.setItem('SR_HIST', JSON.stringify(localHist.slice(0,100)));
+  saveReqs(); updateStats(); renderReqs();
+}
+
+/* ── ALERT BANNER ── */
+function showAlert(reqs){
+  const names = reqs.map(r=>`${r.icon} ${r.label} (${r.table})`).join(' · ');
+  document.getElementById('alertBox').innerHTML =
+    `<div class="new-alert">🔔 New: ${names}
+      <button onclick="this.closest('.new-alert').remove()" style="margin-left:auto;background:none;border:none;color:var(--gold);cursor:pointer;font-size:1rem">✕</button>
+    </div>`;
+}
+
+/* ── RENDER LIKES ── */
+function renderLikes(){
+  const c = document.getElementById('likesList');
+  const allLikes = JSON.parse(localStorage.getItem(KEY_LIKE)||'{}');
+  // Build flat list: [{table, dishId, ...}]
+  const items = [];
+  Object.entries(allLikes).forEach(([table, ids])=>{
+    if(!Array.isArray(ids)) return;
+    ids.forEach(id=>{
+      const d = MENU_REF[id];
+      if(d) items.push({table, id, e:d.e, n:d.n});
+    });
+  });
+  if(!items.length){
+    c.innerHTML=`<div class="empty"><div class="empty-ico">❤️</div><div class="empty-txt">No guest preferences recorded yet.</div></div>`;
+    return;
+  }
+  // Group by table
+  const byTable={};
+  items.forEach(it=>{ if(!byTable[it.table]) byTable[it.table]=[]; byTable[it.table].push(it); });
+  c.innerHTML = Object.entries(byTable).map(([tbl, dishes])=>`
+    <div style="margin-bottom:20px">
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;color:var(--blue);margin-bottom:8px;font-weight:700">${tbl}</div>
+      <div class="lk-grid">
+        ${dishes.map(d=>`
+          <div class="lk-card">
+            <div class="lk-e">${d.e}</div>
+            <div style="flex:1;min-width:0">
+              <div class="lk-n">${d.n}</div>
+              <span class="lk-t">${d.table}</span>
+            </div>
+            <div class="lk-h">❤️</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* ── RENDER HISTORY ── */
+function renderHist(){
+  const c = document.getElementById('histList');
+  if(!localHist.length){
+    c.innerHTML=`<div class="empty"><div class="empty-ico">🕐</div><div class="empty-txt">No completed requests yet.</div></div>`;
+    return;
+  }
+  c.innerHTML = localHist.map(r=>`
+    <div class="hist-it">
+      <span class="hist-ico">${r.icon}</span>
+      <span style="flex:1;font-weight:500;color:var(--mut2)">${r.label}</span>
+      <span class="tbl-tag" style="margin-right:6px">${r.table}</span>
+      <span style="font-size:.7rem;color:var(--mut)">Req ${r.time||'—'} · Done ${r.resolvedAt||'—'}</span>
+    </div>`).join('');
+}
+function clearHist(){
+  localHist=[];
+  localStorage.setItem('SR_HIST','[]');
+  renderHist();
+}
+
+/* ── RENDER TABLES ── */
+function renderTables(){
+  const c = document.getElementById('tablesList');
+  const allLikes = JSON.parse(localStorage.getItem(KEY_LIKE)||'{}');
+  const tables = {};
+  allReqs.forEach(r=>{
+    if(!tables[r.table]) tables[r.table]={pend:0,appr:0};
+    if(r.status==='pending')  tables[r.table].pend++;
+    if(r.status==='approved') tables[r.table].appr++;
+  });
+  // Also add tables that only have likes
+  Object.keys(allLikes).forEach(t=>{ if(!tables[t]) tables[t]={pend:0,appr:0}; });
+  if(!Object.keys(tables).length){
+    c.innerHTML=`<div class="empty"><div class="empty-ico">🪑</div><div class="empty-txt">No active tables yet.</div></div>`;
+    return;
+  }
+  c.innerHTML = `<div class="tbl-grid">` +
+    Object.entries(tables).map(([tbl,d])=>{
+      const liked = (allLikes[tbl]||[]).length;
+      return `<div class="tbl-card">
+        <div class="tbl-card-name">🪑 ${tbl} <span style="font-size:.68rem;background:var(--ab);color:var(--ac);padding:2px 8px;border-radius:20px;font-weight:600">Active</span></div>
+        <div class="tbl-stat">
+          <span style="color:var(--gold)">⏳ ${d.pend} pending</span>
+          <span style="color:var(--green)">✓ ${d.appr} approved</span>
+          <span style="color:var(--red)">❤️ ${liked} liked</span>
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+}
+
+/* ── RENDER FEEDBACK ── */
+function renderFb(){
+  const allFb = JSON.parse(localStorage.getItem(KEY_FB)||'[]');
+  const sum   = document.getElementById('fbSum');
+  const list  = document.getElementById('fbList');
+
+  if(!allFb.length){
+    sum.innerHTML='';
+    list.innerHTML=`<div class="empty"><div class="empty-ico">⭐</div><div class="empty-txt">No feedback submitted yet.</div></div>`;
+    return;
+  }
+
+  // Summary averages
+  const avg = key=>{
+    const vals = allFb.filter(f=>f[key]>0).map(f=>f[key]);
+    return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : '—';
+  };
+  const moodCount={};
+  allFb.forEach(f=>{ if(f.mood) moodCount[f.mood]=(moodCount[f.mood]||0)+1; });
+  const topMood = Object.entries(moodCount).sort((a,b)=>b[1]-a[1])[0];
+  const moodIco = {awful:'😞',meh:'😐',good:'😊',great:'😄',wow:'🤩'};
+
+  sum.innerHTML = `
+    <div class="fb-sum-card" style="border-left:3px solid var(--gold)">
+      <div class="fb-sum-lbl">Overall ⭐</div>
+      <div class="fb-sum-val cg">${avg('overall')}</div>
+      <div class="fb-sum-sub">${allFb.length} review${allFb.length!==1?'s':''}</div>
+    </div>
+    <div class="fb-sum-card" style="border-left:3px solid var(--green)">
+      <div class="fb-sum-lbl">Food / Service</div>
+      <div class="fb-sum-val cgr">${avg('food')}</div>
+      <div class="fb-sum-sub">Svc: ${avg('service')}</div>
+    </div>
+    <div class="fb-sum-card" style="border-left:3px solid var(--blue)">
+      <div class="fb-sum-lbl">Top Mood</div>
+      <div class="fb-sum-val">${topMood ? moodIco[topMood[0]] : '—'}</div>
+      <div class="fb-sum-sub">${topMood ? topMood[0]+' ('+topMood[1]+')' : 'No data'}</div>
+    </div>`;
+
+  const stars = n => n ? '⭐'.repeat(Math.round(n)) + ` <span style="font-size:.7rem;color:var(--mut)">${n}</span>` : `<span style="color:var(--mut);font-size:.72rem">Not rated</span>`;
+
+  list.innerHTML = allFb.map(f=>{
+    const tags   = f.tags&&f.tags.length ? `<div class="fb-tags">${f.tags.map(t=>`<span class="fb-tag">${t}</span>`).join('')}</div>` : '';
+    const dishes = f.dishes&&f.dishes.length
+      ? `<div class="fb-dishes">Enjoyed: ${f.dishes.map(id=>MENU_REF[id]?MENU_REF[id].e+' '+MENU_REF[id].n:'#'+id).join(', ')}</div>` : '';
+    const cmt    = f.comment ? `<div class="fb-cmt">"${f.comment}"</div>` : '';
+    return `<div class="fb-entry">
+      <div class="fb-entry-hdr">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="tbl-tag">${f.table||'?'}</span>
+          <span style="font-size:.72rem;color:var(--mut)">${f.date||''} ${f.time||''}</span>
+        </div>
+        ${f.mood ? `<span style="font-size:1.3rem">${moodIco[f.mood]||''}</span>` : ''}
+      </div>
+      <div class="fb-stars">
+        <div class="fb-star-item"><div class="fb-star-lbl">Overall</div><div>${stars(f.overall)}</div></div>
+        <div class="fb-star-item"><div class="fb-star-lbl">Food</div><div>${stars(f.food)}</div></div>
+        <div class="fb-star-item"><div class="fb-star-lbl">Service</div><div>${stars(f.service)}</div></div>
+      </div>
+      ${tags}${dishes}${cmt}
+    </div>`;
+  }).join('');
+}
+function clearFb(){
+  localStorage.removeItem(KEY_FB);
+  renderFb();
+  updateStats();
+}
+
+/* ── SOUND ── */
+function beep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [0,150].forEach(d=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=880;o.type='sine';
+      const t=ctx.currentTime+d/1000;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.05);g.gain.linearRampToValueAtTime(0,t+.2);
+      o.start(t);o.stop(t+.22);
+    });
+  }catch(e){}
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById('sndBtn').textContent = soundOn?'🔔 Sound On':'🔕 Muted';
+}
+
+/* ── POLL ── */
+function poll(){
+  load();
+  if(curView==='likes')    renderLikes();
+  if(curView==='tables')   renderTables();
+  if(curView==='feedback') renderFb();
+}
+setInterval(poll, 1800);
+poll(); // initial load
+</script>
+</body>
+</html>

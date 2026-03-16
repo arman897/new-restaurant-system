@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Spice Route — Guest Menu</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#fdf8f2;--cream:#f5ede0;--parchment:#eddec8;--gold:#b8933f;--gold-lt:#d4a853;--glow:rgba(184,147,63,.15);--dark:#1c1408;--ink:#2d200a;--text:#3e2c10;--mut:#8a7155;--bdr:#ddd0bc;--white:#fffdf9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ivory);font-family:'Jost',sans-serif;color:var(--text);min-height:100vh;padding-bottom:150px}
+#landing{position:fixed;inset:0;background:var(--dark);display:flex;flex-direction:column;align-items:center;padding:30px 20px 50px;overflow-y:auto;z-index:9999}
+.logo{font-family:'Cormorant Garamond',serif;font-size:2.6rem;color:var(--gold-lt);font-style:italic;letter-spacing:2px;text-align:center;margin:8px 0 4px}
+.tagline{font-size:.65rem;color:rgba(212,168,83,.4);letter-spacing:3px;text-transform:uppercase;text-align:center;margin-bottom:30px}
+.card{background:#1e1408;border:1px solid #3d2c18;border-radius:20px;padding:26px 22px;width:100%;max-width:420px}
+.sec-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold-lt);opacity:.75;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:rgba(184,147,63,.2)}
+.inp-row{display:flex;gap:8px}
+.big-input{flex:1;background:#0d0904;border:1.5px solid rgba(184,147,63,.3);border-radius:12px;padding:13px 16px;color:#fdf8f0;font-family:'Jost',sans-serif;font-size:1rem;outline:none;transition:border-color .2s}
+.big-input::placeholder{color:rgba(212,168,83,.28)}
+.big-input:focus{border-color:var(--gold-lt)}
+.big-go{padding:13px 20px;border:none;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,#b8933f,#d4a853);color:#1c1408;font-family:'Jost',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer}
+.big-go:active{opacity:.82}
+.div-line{display:flex;align-items:center;gap:10px;margin:20px 0}
+.div-line span{font-size:.65rem;color:rgba(212,168,83,.3);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.div-line::before,.div-line::after{content:'';flex:1;height:1px;background:rgba(184,147,63,.12)}
+.qt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qt{background:#0d0904;border:1px solid rgba(184,147,63,.2);border-radius:10px;padding:10px 4px;font-family:'Jost',sans-serif;font-size:.8rem;font-weight:500;color:rgba(212,168,83,.6);cursor:pointer;text-align:center;transition:all .18s}
+.qt:hover,.qt:active{background:var(--glow);border-color:var(--gold);color:var(--gold-lt)}
+.qt.occ{border-color:rgba(34,160,107,.35);color:rgba(34,160,107,.8)}
+.qt.occ:hover{background:rgba(34,160,107,.08)}
+#app{display:none}
+.hdr{background:var(--dark);height:60px;padding:0 20px;position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 28px rgba(0,0,0,.35)}
+.brand{font-family:'Cormorant Garamond',serif;font-size:1.75rem;color:var(--gold-lt);font-style:italic;letter-spacing:2px;font-weight:500}
+.tbl-pill{background:linear-gradient(135deg,var(--gold),var(--gold-lt));color:var(--dark);padding:5px 16px;border-radius:20px;font-size:.76rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ann{background:linear-gradient(90deg,#1c1408,#2d1f08);padding:8px 0;overflow:hidden;position:relative}
+.ann::before,.ann::after{content:'';position:absolute;top:0;bottom:0;width:50px;z-index:1;pointer-events:none}
+.ann::before{left:0;background:linear-gradient(to left,transparent,#1c1408)}
+.ann::after{right:0;background:linear-gradient(to right,transparent,#2d1f08)}
+.ann-tr{display:flex;gap:40px;animation:mq 24s linear infinite;white-space:nowrap;padding-left:100%}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.ann-it{font-size:.72rem;color:var(--gold-lt);letter-spacing:.4px;flex-shrink:0}
+.req-strip{background:var(--white);border-bottom:1px solid var(--bdr);padding:8px 16px;min-height:42px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-lbl{font-size:.67rem;text-transform:uppercase;letter-spacing:1px;color:var(--mut);flex-shrink:0}
+.rpill{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:20px;font-size:.72rem;font-weight:500;animation:pin .3s ease}
+@keyframes pin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.rpill.pending{background:#fff5e0;color:#9a6205;border:1px solid #f0d080}
+.rpill.approved{background:#e5f4ec;color:#1e6e42;border:1px solid #a0d5b5}
+.pdot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:bl 1.3s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+.catbar{background:var(--white);border-bottom:2px solid var(--bdr);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;position:sticky;top:60px;z-index:100}
+.catbar::-webkit-scrollbar{display:none}
+.catinner{display:inline-flex;gap:2px;padding:10px 12px 0}
+.cbt{border:none;background:transparent;color:var(--mut);font-family:'Jost',sans-serif;font-size:.83rem;font-weight:500;padding:8px 18px 11px;cursor:pointer;border-radius:8px 8px 0 0;transition:all .2s;border-bottom:3px solid transparent}
+.cbt:hover{color:var(--gold);background:var(--glow)}
+.cbt.active{color:var(--gold);border-bottom-color:var(--gold);background:linear-gradient(to bottom,transparent,var(--glow))}
+.cat-hdr{background:linear-gradient(135deg,var(--dark),#2d1f08,#1a1006);padding:24px 20px 16px;position:relative;overflow:hidden}
+.cat-hdr::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(184,147,63,.15),transparent 70%)}
+.ch-eye{font-size:.67rem;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold);opacity:.8;margin-bottom:4px}
+.ch-ttl{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--cream);font-weight:300}
+.ch-ttl em{color:var(--gold-lt);font-style:italic}
+.mwrap{padding:12px}
+.dcard{background:var(--white);border:1px solid var(--bdr);border-radius:14px;margin-bottom:11px;display:flex;overflow:hidden;box-shadow:0 2px 14px rgba(60,30,5,.06);transition:transform .18s;animation:fu .4s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.dcard:nth-child(2){animation-delay:.05s}.dcard:nth-child(3){animation-delay:.1s}.dcard:nth-child(4){animation-delay:.15s}.dcard:nth-child(5){animation-delay:.2s}
+.dcard:active{transform:scale(.99)}
+.dthumb{width:98px;min-width:98px;height:98px;display:flex;align-items:center;justify-content:center;font-size:2.3rem;background:linear-gradient(135deg,var(--cream),var(--parchment));position:relative;flex-shrink:0}
+.hit{position:absolute;top:6px;right:4px;font-size:.59rem;background:var(--gold);color:var(--dark);border-radius:4px;padding:1px 5px;font-weight:700}
+.dbody{flex:1;padding:10px 12px 10px 13px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.dname{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:2px}
+.ddesc{font-size:.71rem;color:var(--mut);line-height:1.45;margin-bottom:6px}
+.dtags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.dtag{font-size:.64rem;padding:2px 7px;border-radius:20px;font-weight:500}
+.veg{background:#e8f5ec;color:#1e7a3c}.nveg{background:#fdecea;color:#b02020}.spicy{background:#fff2e4;color:#c05810}.isnew{background:#e8f0ff;color:#1a4db0}
+.dfoot{display:flex;align-items:center;justify-content:space-between}
+.dprice{font-size:.98rem;font-weight:600;color:var(--gold)}
+.lbtn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bdr);background:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all .2s;flex-shrink:0}
+.lbtn.liked{border-color:#e05c5c;background:#fff0ef;animation:hb .35s ease}
+@keyframes hb{0%{transform:scale(1)}40%{transform:scale(1.4)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.svcbar{position:fixed;bottom:0;left:0;right:0;background:var(--dark);z-index:300;padding:11px 12px 22px;box-shadow:0 -6px 30px rgba(0,0,0,.3)}
+.svc-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);text-align:center;margin-bottom:9px}
+.svc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sbtn{border:none;border-radius:10px;padding:9px 3px;font-family:'Jost',sans-serif;font-size:.68rem;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .18s;line-height:1.2}
+.sbtn .ico{font-size:1.1rem}
+.sbtn:active{transform:scale(.93)}.sbtn.sent{opacity:.42;cursor:default}
+.s1{background:linear-gradient(135deg,#b8933f,#d4a853);color:#1c1408}
+.s2{background:linear-gradient(135deg,#1565c0,#1e88e5);color:#fff}
+.s3{background:linear-gradient(135deg,#2e7d5a,#43a573);color:#fff}
+.s4{background:#2d1f08;color:var(--parchment);border:1px solid #5a3e20}
+.s5{background:linear-gradient(135deg,#7b2d2d,#c0392b);color:#fff}
+.tstack{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:90%;max-width:360px}
+.tit{background:var(--dark);color:var(--gold-lt);border:1px solid rgba(184,147,63,.3);border-radius:30px;padding:10px 22px;font-size:.83rem;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.3);text-align:center;animation:tin .3s cubic-bezier(.175,.885,.32,1.275)}
+.tit.out{animation:tout .25s ease forwards}
+@keyframes tin{from{opacity:0;transform:translateY(-12px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tout{to{opacity:0;transform:translateY(-8px) scale(.92)}}
+.mbg{position:fixed;inset:0;background:rgba(20,12,4,.65);z-index:500;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .28s;backdrop-filter:blur(3px)}
+.mbg.open{opacity:1;pointer-events:all}
+.msheet{background:var(--ivory);border-radius:22px 22px 0 0;width:100%;transform:translateY(100%);transition:transform .34s cubic-bezier(.32,.72,0,1);max-height:92vh;overflow-y:auto}
+.mbg.open .msheet{transform:translateY(0)}
+.mpad{padding:22px 20px 46px}
+.mhnd{width:38px;height:4px;background:var(--parchment);border-radius:3px;margin:0 auto 18px}
+.mtit{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--ink);margin-bottom:3px;font-weight:600}
+.msub{font-size:.76rem;color:var(--mut);margin-bottom:16px;line-height:1.4}
+.minp{width:100%;background:var(--cream);border:1.5px solid var(--bdr);border-radius:12px;padding:12px 14px;font-family:'Jost',sans-serif;font-size:.87rem;color:var(--text);outline:none;resize:none;transition:border-color .2s}
+.minp:focus{border-color:var(--gold)}
+.mpri{width:100%;margin-top:12px;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));color:var(--dark);font-family:'Jost',sans-serif;font-size:.93rem;font-weight:600;cursor:pointer}
+.mpri:active{opacity:.85}
+.mcan{width:100%;margin-top:8px;padding:10px;border:none;background:none;color:var(--mut);font-family:'Jost',sans-serif;font-size:.84rem;cursor:pointer}
+.mlink{width:100%;padding:11px;border:1.5px solid var(--bdr);border-radius:12px;background:none;font-family:'Jost',sans-serif;font-size:.83rem;font-weight:500;color:var(--gold);cursor:pointer;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s}
+.mlink:hover{border-color:var(--gold);background:var(--glow)}
+.fb-sec{margin-bottom:20px}
+.fb-lbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text);display:block;margin-bottom:9px}
+.srow{display:flex;gap:8px;margin-bottom:3px}
+.star{font-size:1.6rem;cursor:pointer;transition:transform .15s;filter:grayscale(1);opacity:.3}
+.star:hover,.star.on{filter:grayscale(0);opacity:1;transform:scale(1.1)}
+.star.on{animation:sp .22s ease}
+@keyframes sp{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1.1)}}
+.shint{font-size:.7rem;color:var(--mut);height:15px;font-style:italic}
+.moodrow{display:flex;gap:6px;flex-wrap:wrap}
+.moodbtn{flex:1;min-width:50px;padding:9px 3px;border:1.5px solid var(--bdr);border-radius:12px;background:none;cursor:pointer;font-family:'Jost',sans-serif;font-size:.68rem;font-weight:500;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+.moodbtn .mi{font-size:1.35rem}
+.moodbtn.sel{border-color:var(--gold);background:var(--glow);color:var(--gold)}
+.dpgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.dpi{background:var(--cream);border:1.5px solid var(--bdr);border-radius:11px;padding:9px 11px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .18s}
+.dpi.sel{border-color:var(--gold);background:var(--glow)}
+.dpi.sel .din{color:var(--gold)}
+.die{font-size:1.15rem;flex-shrink:0}
+.din{font-size:.75rem;font-weight:500;color:var(--text);line-height:1.3}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px}
+.tgbtn{padding:6px 13px;border:1.5px solid var(--bdr);border-radius:20px;background:none;font-family:'Jost',sans-serif;font-size:.72rem;font-weight:500;color:var(--mut);cursor:pointer;transition:all .18s}
+.tgbtn.sel{border-color:var(--gold);background:var(--glow);color:var(--gold)}
+.fb-done{text-align:center;padding:32px 0 8px}
+.fb-done .ico{font-size:3rem;margin-bottom:14px;display:block;animation:bce .4s ease}
+@keyframes bce{0%,100%{transform:scale(1)}45%{transform:scale(1.3)}75%{transform:scale(.9)}}
+.fb-done h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--ink);margin-bottom:9px}
+.fb-done p{font-size:.8rem;color:var(--mut);line-height:1.55}
+</style>
+</head>
+<body>
+
+<div id="landing">
+  <div class="logo">✦ Spice Route</div>
+  <div class="tagline">Fine Dining · Est. 2019</div>
+  <div class="card">
+    <div class="sec-lbl">✏️ Enter Your Table Number</div>
+    <div class="inp-row">
+      <input class="big-input" id="manIn" type="number" min="1" max="50" placeholder="Type table number e.g. 4" onkeydown="if(event.key==='Enter')goManual()">
+      <button class="big-go" onclick="goManual()">Go →</button>
+    </div>
+    <div class="div-line"><span>or tap your table</span></div>
+    <div class="sec-lbl">🪑 Quick Select</div>
+    <div class="qt-grid">
+      <button class="qt occ" onclick="go('T2')">🟢 T2</button>
+      <button class="qt occ" onclick="go('T4')">🟢 T4</button>
+      <button class="qt occ" onclick="go('T6')">🟢 T6</button>
+      <button class="qt occ" onclick="go('T11')">🟢 T11</button>
+      <button class="qt" onclick="go('T1')">T1</button>
+      <button class="qt" onclick="go('T3')">T3</button>
+      <button class="qt" onclick="go('T5')">T5</button>
+      <button class="qt" onclick="go('T7')">T7</button>
+      <button class="qt" onclick="go('T8')">T8</button>
+      <button class="qt" onclick="go('T9')">T9</button>
+      <button class="qt" onclick="go('T10')">T10</button>
+      <button class="qt" onclick="go('T12')">T12</button>
+    </div>
+    <div class="div-line" style="margin-top:20px"><span>or scan QR code</span></div>
+    <button onclick="tryQR()" style="width:100%;padding:12px;border:1.5px solid rgba(184,147,63,.3);border-radius:12px;background:transparent;color:rgba(212,168,83,.75);font-family:'Jost',sans-serif;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px" id="qrOpenBtn">📷 Open QR Camera Scanner</button>
+    <div id="qrBox" style="display:none;border-radius:12px;overflow:hidden;margin-top:10px;position:relative;background:#0d0904"><div id="qrReader"></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><div style="width:160px;height:160px;border:2px solid #d4a853;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)"></div></div></div>
+    <div id="qrMsg" style="font-size:.74rem;color:rgba(212,168,83,.6);text-align:center;margin-top:8px;display:none"></div>
+    <button id="qrStopBtn" onclick="stopQR()" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid rgba(184,147,63,.2);border-radius:10px;background:transparent;color:rgba(212,168,83,.5);font-family:'Jost',sans-serif;font-size:.78rem;cursor:pointer">✕ Stop Camera</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <div class="brand">✦ Spice Route</div>
+    <div class="tbl-pill" onclick="openM('chgM')">🪑 <span id="tblLbl">—</span> <span style="opacity:.5;font-size:.65rem">▾</span></div>
+  </div>
+  <div class="ann"><div class="ann-tr"><span class="ann-it">🌿 Today's Special: Lobster Bisque</span><span class="ann-it">✦</span><span class="ann-it">🌶 New: Chilli Paneer Spring Rolls</span><span class="ann-it">✦</span><span class="ann-it">🎂 Chef's Dessert: Saffron Tres Leches</span><span class="ann-it">✦</span><span class="ann-it">🍷 Wine Pairing available on request</span><span class="ann-it">✦</span></div></div>
+  <div class="req-strip" id="reqStrip"><span class="rs-lbl">Requests:</span><span id="noReq" style="font-size:.74rem;color:var(--mut);font-style:italic">None active</span></div>
+  <div class="catbar"><div class="catinner">
+    <button class="cbt active" onclick="selCat('all',this)">🍽 All</button>
+    <button class="cbt" onclick="selCat('starters',this)">🥗 Starters</button>
+    <button class="cbt" onclick="selCat('mains',this)">🍛 Mains</button>
+    <button class="cbt" onclick="selCat('breads',this)">🫓 Breads</button>
+    <button class="cbt" onclick="selCat('desserts',this)">🍮 Desserts</button>
+    <button class="cbt" onclick="selCat('drinks',this)">🥤 Drinks</button>
+  </div></div>
+  <div id="menuBody"></div>
+  <div class="svcbar">
+    <div class="svc-lbl">✦ Quick Services ✦</div>
+    <div class="svc-grid">
+      <button class="sbtn s1" id="bW" onclick="sendReq('Call Waiter','🔔','bW')"><span class="ico">🔔</span>Waiter</button>
+      <button class="sbtn s2" id="bAq" onclick="sendReq('Water Please','💧','bAq')"><span class="ico">💧</span>Water</button>
+      <button class="sbtn s3" id="bB" onclick="sendReq('Get the Bill','🧾','bB')"><span class="ico">🧾</span>Bill</button>
+      <button class="sbtn s4" onclick="openM('custM')"><span class="ico">✏️</span>Custom</button>
+      <button class="sbtn s5" onclick="openFbM()"><span class="ico">⭐</span>Feedback</button>
+    </div>
+  </div>
+</div>
+
+<div class="tstack" id="tstack"></div>
+
+<div class="mbg" id="custM"><div class="msheet"><div class="mpad">
+  <div class="mhnd"></div><div class="mtit">✏️ Custom Request</div><div class="msub">Tell us anything — special requests, dietary needs</div>
+  <textarea class="minp" id="custTxt" rows="3" placeholder="e.g. Extra spice, No onions…"></textarea>
+  <button class="mpri" onclick="sendCustom()">Send to Waiter →</button>
+  <button class="mcan" onclick="closeM('custM')">Cancel</button>
+</div></div></div>
+
+<div class="mbg" id="chgM"><div class="msheet"><div class="mpad">
+  <div class="mhnd"></div><div class="mtit">🪑 Change Table</div><div class="msub">Enter your new table number</div>
+  <div class="inp-row">
+    <input class="minp" id="chgIn" type="number" min="1" max="50" placeholder="Table number e.g. 5" onkeydown="if(event.key==='Enter')doChange()" style="flex:1">
+    <button class="big-go" onclick="doChange()">Go →</button>
+  </div>
+  <button class="mcan" onclick="closeM('chgM')">Cancel</button>
+</div></div></div>
+
+<div class="mbg" id="fbM"><div class="msheet"><div class="mpad" id="fbPad">
+  <div class="mhnd"></div><div class="mtit">⭐ Share Your Experience</div><div class="msub">Your honest feedback helps us serve you better</div>
+  <div class="fb-sec"><span class="fb-lbl">Overall Experience</span><div class="srow" id="stO"><span class="star" onclick="setStar('O',1)">⭐</span><span class="star" onclick="setStar('O',2)">⭐</span><span class="star" onclick="setStar('O',3)">⭐</span><span class="star" onclick="setStar('O',4)">⭐</span><span class="star" onclick="setStar('O',5)">⭐</span></div><div class="shint" id="hO">Tap to rate</div></div>
+  <div class="fb-sec"><span class="fb-lbl">Food Quality</span><div class="srow" id="stF"><span class="star" onclick="setStar('F',1)">🍽</span><span class="star" onclick="setStar('F',2)">🍽</span><span class="star" onclick="setStar('F',3)">🍽</span><span class="star" onclick="setStar('F',4)">🍽</span><span class="star" onclick="setStar('F',5)">🍽</span></div><div class="shint" id="hF">Tap to rate</div></div>
+  <div class="fb-sec"><span class="fb-lbl">Service</span><div class="srow" id="stS"><span class="star" onclick="setStar('S',1)">👨‍🍳</span><span class="star" onclick="setStar('S',2)">👨‍🍳</span><span class="star" onclick="setStar('S',3)">👨‍🍳</span><span class="star" onclick="setStar('S',4)">👨‍🍳</span><span class="star" onclick="setStar('S',5)">👨‍🍳</span></div><div class="shint" id="hS">Tap to rate</div></div>
+  <div class="fb-sec"><span class="fb-lbl">How Did You Feel?</span><div class="moodrow"><button class="moodbtn" onclick="setMood('awful',this)"><span class="mi">😞</span>Awful</button><button class="moodbtn" onclick="setMood('meh',this)"><span class="mi">😐</span>Okay</button><button class="moodbtn" onclick="setMood('good',this)"><span class="mi">😊</span>Good</button><button class="moodbtn" onclick="setMood('great',this)"><span class="mi">😄</span>Great</button><button class="moodbtn" onclick="setMood('wow',this)"><span class="mi">🤩</span>Wow!</button></div></div>
+  <div class="fb-sec" id="fbDishSec"><span class="fb-lbl">Dishes You Enjoyed</span><div class="dpgrid" id="fbDishGrid"></div></div>
+  <div class="fb-sec"><span class="fb-lbl">What Stood Out?</span><div class="tagrow"><button class="tgbtn" onclick="togTag(this)">🌶 Bold Flavours</button><button class="tgbtn" onclick="togTag(this)">🌿 Fresh Ingredients</button><button class="tgbtn" onclick="togTag(this)">🔥 Perfect Temp</button><button class="tgbtn" onclick="togTag(this)">🎨 Presentation</button><button class="tgbtn" onclick="togTag(this)">⚡ Quick Service</button><button class="tgbtn" onclick="togTag(this)">😊 Friendly Staff</button><button class="tgbtn" onclick="togTag(this)">🎵 Nice Ambience</button><button class="tgbtn" onclick="togTag(this)">💰 Good Value</button></div></div>
+  <div class="fb-sec"><span class="fb-lbl">Comments <span style="font-weight:300;text-transform:none;letter-spacing:0">(optional)</span></span><textarea class="minp" id="fbCmt" rows="3" placeholder="Compliments, suggestions…"></textarea></div>
+  <button class="mpri" onclick="submitFb()">Submit Feedback ✓</button>
+  <button class="mcan" onclick="closeM('fbM')">Maybe Later</button>
+</div></div></div>
+
+<script>
+var K_REQ='SR_REQUESTS',K_LIKE='SR_LIKES',K_FB='SR_FEEDBACK';
+var MENU=[
+  {id:1,cat:'starters',e:'🥗',n:'Garden Salad',d:'Seasonal greens, cherry tomato, cucumber, lemon-herb vinaigrette',p:199,tags:['veg'],pop:false},
+  {id:2,cat:'starters',e:'🍢',n:'Paneer Tikka',d:'Tandoor-grilled cottage cheese, peppers, mint chutney',p:320,tags:['veg','spicy'],pop:true},
+  {id:3,cat:'starters',e:'🍗',n:'Malai Kebab',d:'Silky chicken, cream, cashew paste, gentle aromatic spices',p:380,tags:['nonveg'],pop:true},
+  {id:4,cat:'starters',e:'🦐',n:'Prawn Tempura',d:'Golden battered king prawns, sweet chilli, sesame dip',p:460,tags:['nonveg','new'],pop:false},
+  {id:5,cat:'starters',e:'🫕',n:'Soup of the Day',d:"Chef's seasonal soup with croutons and herb oil",p:150,tags:['veg'],pop:false},
+  {id:6,cat:'mains',e:'🍛',n:'Dal Makhani',d:'12-hour slow-cooked black lentils, butter, tomato, fenugreek',p:280,tags:['veg'],pop:true},
+  {id:7,cat:'mains',e:'🫙',n:'Paneer Butter Masala',d:'Soft paneer, velvety cashew-tomato gravy, fresh cream',p:320,tags:['veg'],pop:false},
+  {id:8,cat:'mains',e:'🍖',n:'Rogan Josh',d:'Slow-braised mutton, Kashmiri chillies, whole aromatic spices',p:540,tags:['nonveg','spicy'],pop:true},
+  {id:9,cat:'mains',e:'🍗',n:'Butter Chicken',d:'Tandoori chicken in buttery tomato-cream sauce',p:420,tags:['nonveg'],pop:true},
+  {id:10,cat:'mains',e:'🐟',n:'Grilled Sea Bass',d:'Atlantic sea bass, herb crust, lemon beurre blanc',p:695,tags:['nonveg','new'],pop:false},
+  {id:11,cat:'mains',e:'🥘',n:'Veg Biryani',d:'Fragrant basmati, vegetables, saffron, caramelised onions + raita',p:299,tags:['veg'],pop:false},
+  {id:12,cat:'mains',e:'🍚',n:'Chicken Biryani',d:'Dum-cooked Hyderabadi biryani, tender chicken, rose water',p:380,tags:['nonveg','spicy'],pop:true},
+  {id:13,cat:'breads',e:'🫓',n:'Butter Naan',d:'Classic tandoor-baked leavened bread, cultured butter',p:60,tags:['veg'],pop:false},
+  {id:14,cat:'breads',e:'🫓',n:'Garlic Naan',d:'Fresh garlic, coriander, clarified butter',p:85,tags:['veg'],pop:true},
+  {id:15,cat:'breads',e:'🫓',n:'Lachha Paratha',d:'Flaky multi-layered whole wheat flatbread',p:75,tags:['veg'],pop:false},
+  {id:16,cat:'breads',e:'🍞',n:'Missi Roti',d:'Gram flour, onion, spices — rustic village style',p:70,tags:['veg'],pop:false},
+  {id:17,cat:'desserts',e:'🍮',n:'Gulab Jamun',d:'Warm milk-solid dumplings, rose-saffron syrup, rabri',p:160,tags:['veg'],pop:true},
+  {id:18,cat:'desserts',e:'🍨',n:'Mango Kulfi',d:'Dense hand-crafted ice cream, Alphonso mango, pistachios',p:190,tags:['veg'],pop:false},
+  {id:19,cat:'desserts',e:'🎂',n:'Chocolate Lava Cake',d:'Warm dark chocolate, molten centre, vanilla bean ice cream',p:260,tags:['veg','new'],pop:false},
+  {id:20,cat:'desserts',e:'🍮',n:'Phirni',d:'Set rice pudding, cardamom, saffron, crushed pistachios',p:170,tags:['veg'],pop:false},
+  {id:21,cat:'drinks',e:'🥭',n:'Mango Lassi',d:'Thick yoghurt, Alphonso mango, cardamom',p:130,tags:['veg'],pop:true},
+  {id:22,cat:'drinks',e:'🍋',n:'Nimbu Pani',d:'Lemonade, black salt, roasted cumin, fresh mint',p:90,tags:['veg'],pop:false},
+  {id:23,cat:'drinks',e:'🫖',n:'Masala Chai',d:'Spiced milk tea — ginger, cardamom, cinnamon, clove',p:75,tags:['veg'],pop:false},
+  {id:24,cat:'drinks',e:'🥤',n:'Virgin Mojito',d:'Lime, mint, sugar syrup, sparkling water',p:160,tags:['veg','new'],pop:false},
+  {id:25,cat:'drinks',e:'☕',n:'Artisan Coffee',d:'Single origin espresso, cappuccino, or pour-over',p:130,tags:['veg'],pop:false}
+];
+var CAT_META={starters:{lbl:'Starters',sub:'Light beginnings to awaken your palate.'},mains:{lbl:'Main Course',sub:'Signature preparations from our kitchen.'},breads:{lbl:'Breads',sub:'Freshly baked in our clay tandoor.'},desserts:{lbl:'Desserts',sub:'Sweet conclusions to a perfect meal.'},drinks:{lbl:'Beverages',sub:'Refreshing companions for your table.'}};
+var TABLE='',activeCat='all',likedIds=[],requests=[];
+
+function norm(raw){var s=String(raw).replace(/\s/g,'').toUpperCase().replace(/^TABLE/,'');var d=s.replace(/\D/g,'');return d?'T'+d:'T?'}
+
+function goManual(){var v=document.getElementById('manIn').value;if(!v||!String(v).trim()){toast('⚠️ Please enter a table number');return;}launch(norm(v))}
+function go(t){launch(t)}
+
+function launch(tableId){
+  TABLE=tableId;
+  try{likedIds=JSON.parse(localStorage.getItem(K_LIKE)||'{}')[TABLE]||[];}catch(e){likedIds=[];}
+  try{requests=JSON.parse(localStorage.getItem(K_REQ)||'[]').filter(function(r){return r.table===TABLE;});}catch(e){requests=[];}
+  document.getElementById('tblLbl').textContent=TABLE;
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='block';
+  renderMenu();renderStrip();
+  toast('📍 Welcome to '+TABLE);
+}
+
+function doChange(){var v=document.getElementById('chgIn').value;if(!v||!String(v).trim()){toast('⚠️ Enter a table number');return;}TABLE=norm(v);document.getElementById('tblLbl').textContent=TABLE;try{likedIds=JSON.parse(localStorage.getItem(K_LIKE)||'{}')[TABLE]||[];}catch(e){likedIds=[];}try{requests=JSON.parse(localStorage.getItem(K_REQ)||'[]').filter(function(r){return r.table===TABLE;});}catch(e){requests=[];}renderMenu();renderStrip();closeM('chgM');toast('📍 Switched to '+TABLE);}
+
+function renderMenu(){
+  var body=document.getElementById('menuBody');
+  var cats=activeCat==='all'?['starters','mains','breads','desserts','drinks']:[activeCat];
+  var html='';
+  cats.forEach(function(cat){
+    var dishes=MENU.filter(function(d){return d.cat===cat;});if(!dishes.length)return;
+    var m=CAT_META[cat];
+    html+='<div class="cat-hdr"><div class="ch-eye">◆ '+m.lbl+'</div><div class="ch-ttl"><em>'+m.sub+'</em></div></div><div class="mwrap">';
+    dishes.forEach(function(d){
+      var lk=likedIds.indexOf(d.id)!==-1;
+      var tg=(d.tags.indexOf('veg')!==-1?'<span class="dtag veg">● Veg</span>':'<span class="dtag nveg">● Non-Veg</span>')+(d.tags.indexOf('spicy')!==-1?'<span class="dtag spicy">🌶 Spicy</span>':'')+(d.tags.indexOf('new')!==-1?'<span class="dtag isnew">✦ New</span>':'');
+      html+='<div class="dcard"><div class="dthumb">'+d.e+(d.pop?'<span class="hit">★ HIT</span>':'')+'</div><div class="dbody"><div><div class="dname">'+d.n+'</div><div class="dtags">'+tg+'</div><div class="ddesc">'+d.d+'</div></div><div class="dfoot"><span class="dprice">₹'+d.p+'</span><button class="lbtn'+(lk?' liked':'')+'" onclick="toggleLike('+d.id+')">'+(lk?'❤️':'🤍')+'</button></div></div></div>';
+    });
+    html+='</div>';
+  });
+  body.innerHTML=html;
+}
+
+function selCat(cat,btn){document.querySelectorAll('.cbt').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');activeCat=cat;renderMenu();window.scrollTo({top:0,behavior:'smooth'});}
+
+function toggleLike(id){var i=likedIds.indexOf(id);if(i===-1){likedIds.push(id);toast('❤️ Saved to favourites!');}else{likedIds.splice(i,1);toast('🤍 Removed');}try{var all=JSON.parse(localStorage.getItem(K_LIKE)||'{}');all[TABLE]=likedIds;localStorage.setItem(K_LIKE,JSON.stringify(all));}catch(e){}renderMenu();}
+
+function sendReq(label,icon,btnId){
+  if(!TABLE){toast('⚠️ Select your table first');return;}
+  for(var i=0;i<requests.length;i++){if(requests[i].label===label&&requests[i].status==='pending'){toast('⏳ Already sent');return;}}
+  var req={id:TABLE+'_'+Date.now(),table:TABLE,label:label,icon:icon,status:'pending',time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ts:Date.now()};
+  requests.push(req);saveReqs();renderStrip();toast(icon+' '+label+' — sent to waiter!');
+  var btn=document.getElementById(btnId);if(btn){btn.classList.add('sent');setTimeout(function(){btn.classList.remove('sent');},9000);}
+}
+function sendCustom(){var t=(document.getElementById('custTxt').value||'').trim();if(!t)return;sendReq(t,'📝',null);document.getElementById('custTxt').value='';closeM('custM');}
+function saveReqs(){try{var all=JSON.parse(localStorage.getItem(K_REQ)||'[]');var others=all.filter(function(r){return r.table!==TABLE;});localStorage.setItem(K_REQ,JSON.stringify(others.concat(requests)));}catch(e){}}
+function renderStrip(){var strip=document.getElementById('reqStrip');strip.querySelectorAll('.rpill').forEach(function(e){e.remove();});var active=requests.filter(function(r){return r.status!=='dismissed';});document.getElementById('noReq').style.display=active.length?'none':'';active.forEach(function(r){var p=document.createElement('span');p.className='rpill '+(r.status==='approved'?'approved':'pending');p.innerHTML='<span class="pdot"></span>'+r.icon+' '+r.label+(r.status==='approved'?' ✓':'');strip.appendChild(p);});}
+function pollWaiter(){if(!TABLE)return;try{var all=JSON.parse(localStorage.getItem(K_REQ)||'[]');var ch=false;all.forEach(function(wr){if(wr.table!==TABLE)return;for(var i=0;i<requests.length;i++){if(requests[i].id===wr.id&&requests[i].status!==wr.status){requests[i].status=wr.status;ch=true;if(wr.status==='approved')toast('✅ '+wr.icon+' '+wr.label+' — on its way!');}}});if(ch)renderStrip();}catch(e){}}
+setInterval(pollWaiter,1800);
+
+var _qr=null;
+function tryQR(){if(typeof Html5Qrcode==='undefined'){toast('📷 QR needs internet connection. Use manual entry above.');return;}document.getElementById('qrBox').style.display='block';document.getElementById('qrMsg').style.display='block';document.getElementById('qrMsg').textContent='Scanning…';document.getElementById('qrOpenBtn').style.display='none';document.getElementById('qrStopBtn').style.display='block';try{_qr=new Html5Qrcode('qrReader');_qr.start({facingMode:'environment'},{fps:10,qrbox:{width:170,height:170}},function(raw){stopQR();var s=raw.trim();try{var u=new URL(s);var p=u.searchParams.get('table');if(p)s=p;}catch(e){}launch(norm(s));},function(){}).catch(function(){document.getElementById('qrMsg').textContent='⚠️ Camera unavailable';});}catch(e){document.getElementById('qrMsg').textContent='⚠️ Camera unavailable';}}
+function stopQR(){if(_qr){try{_qr.stop();}catch(e){}_qr=null;}document.getElementById('qrBox').style.display='none';document.getElementById('qrMsg').style.display='none';document.getElementById('qrOpenBtn').style.display='flex';document.getElementById('qrStopBtn').style.display='none';}
+
+var SH={O:['','Terrible 😞','Poor 😕','Okay 😐','Good 😊','Outstanding 🤩'],F:['','Inedible 😖','Below avg 😕','Decent 😐','Tasty 😋','Incredible 🤤'],S:['','Very poor 😤','Slow 😕','Okay 😐','Attentive 😊','Exceptional 🌟']};
+var fbD={O:0,F:0,S:0,mood:'',tags:[],dishes:[],cmt:''};
+function setStar(k,v){fbD[k]=v;document.getElementById('st'+k).querySelectorAll('.star').forEach(function(s,i){s.classList.toggle('on',i<v);});document.getElementById('h'+k).textContent=SH[k][v];}
+function setMood(m,el){fbD.mood=m;document.querySelectorAll('.moodbtn').forEach(function(b){b.classList.remove('sel');});el.classList.add('sel');}
+function togTag(el){el.classList.toggle('sel');var t=el.textContent.trim();var i=fbD.tags.indexOf(t);i===-1?fbD.tags.push(t):fbD.tags.splice(i,1);}
+function togDish(id,el){el.classList.toggle('sel');var i=fbD.dishes.indexOf(id);i===-1?fbD.dishes.push(id):fbD.dishes.splice(i,1);}
+function openFbM(){var src=likedIds.length?MENU.filter(function(d){return likedIds.indexOf(d.id)!==-1;}):MENU.filter(function(d){return d.pop;}).slice(0,6);var sec=document.getElementById('fbDishSec');var grid=document.getElementById('fbDishGrid');if(src.length){sec.style.display='';grid.innerHTML=src.slice(0,8).map(function(d){return '<div class="dpi" onclick="togDish('+d.id+',this)"><span class="die">'+d.e+'</span><span class="din">'+d.n+'</span></div>';}).join('');}else{sec.style.display='none';}openM('fbM');}
+function submitFb(){fbD.cmt=(document.getElementById('fbCmt').value||'').trim();var entry={table:TABLE,ts:Date.now(),date:new Date().toLocaleDateString(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),overall:fbD.O,food:fbD.F,service:fbD.S,mood:fbD.mood,tags:fbD.tags.slice(),dishes:fbD.dishes.slice(),comment:fbD.cmt};try{var all=JSON.parse(localStorage.getItem(K_FB)||'[]');all.unshift(entry);localStorage.setItem(K_FB,JSON.stringify(all));}catch(e){}document.getElementById('fbPad').innerHTML='<div class="mhnd"></div><div class="fb-done"><span class="ico">🙏</span><h3>Thank You!</h3><p>Your feedback means everything to us.<br>We look forward to welcoming you again.</p><button class="mpri" style="margin-top:26px" onclick="closeM(\'fbM\')">Close</button></div>';toast('⭐ Feedback received — thank you!');fbD={O:0,F:0,S:0,mood:'',tags:[],dishes:[],cmt:''};}
+
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+['custM','chgM','fbM'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeM(id);});});
+
+function toast(msg){var s=document.getElementById('tstack');var el=document.createElement('div');el.className='tit';el.textContent=msg;s.appendChild(el);setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove();},260);},2600);}
+
+try{var p=new URLSearchParams(window.location.search).get('table');if(p)launch(norm(p));}catch(e){}
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</body>
+</html>
